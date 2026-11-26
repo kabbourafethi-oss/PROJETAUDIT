@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Authentification SPA par cookie (Sanctum) pour le front React.
         $middleware->statefulApi();
 
+        // Hébergement derrière un proxy HTTPS (Railway…) : schéma et adresse du client d'origine
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'contexte' => ResolveComptableContext::class,
         ]);
