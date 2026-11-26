@@ -1,0 +1,46 @@
+{
+  "app": { "nom": "ComptaPro" },
+  "auth": {
+    "titre": "Connexion",
+    "sousTitre": "Accédez à l'espace de votre cabinet",
+    "email": "Email",
+    "motDePasse": "Mot de passe",
+    "seSouvenir": "Se souvenir de moi",
+    "connexion": "Se connecter",
+    "deconnexion": "Se déconnecter"
+  },
+  "contexte": {
+    "entreprise": "Entreprise…",
+    "exercice": "Exercice…",
+    "rechercher": "Rechercher un dossier…",
+    "aucun": "Aucun résultat",
+    "definir": "Définir un contexte comptable",
+    "requisTitre": "Aucun dossier ouvert",
+    "requisTexte": "Choisissez une entreprise et un exercice dans le menu (≡) pour accéder à cet écran."
+  },
+  "menu": {
+    "rechercher": "Rechercher…",
+    "reduire": "Réduire le menu",
+    "developper": "Développer le menu",
+    "titre": "Menu",
+    "ouvrir": "Ouvrir le menu"
+  },
+  "topbar": {
+    "accueil": "Accueil",
+    "pleinEcran": "Plein écran",
+    "echeancier": "Échéancier fiscal",
+    "notifications": "Notifications",
+    "theme": "Changer de thème",
+    "langue": "Langue",
+    "fermerOnglet": "Fermer l'onglet",
+    "fermerOnglets": "Fermer tous les onglets"
+  },
+  "dashboard": {
+    "titre": "Tableau de bord",
+    "tous": "Tous les dossiers",
+    "courant": "Dossier en cours",
+    "visite": "Visite guidée",
+    "personnaliser": "Personnaliser"
+  },
+  "palette": { "placeholder": "Aller à un écran…", "aucun": "Aucun écran trouvé" }
+}

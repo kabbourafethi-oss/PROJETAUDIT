@@ -1,0 +1,112 @@
+# ComptaPro — environnement de développement
+# Démarrage : docker compose up -d   puis   docker compose exec php php artisan migrate --seed
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ['8080:80']
+    volumes:
+      - ./backend:/var/www/backend:ro
+      - ./frontend/dist:/var/www/frontend:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [php]
+
+  php:
+    build: ./docker/php
+    working_dir: /var/www/backend
+    volumes:
+      - ./backend:/var/www/backend
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: comptapro
+      DB_USERNAME: comptapro
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      AWS_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: comptapro
+      AWS_SECRET_ACCESS_KEY: comptapro-secret
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: comptapro
+      AWS_USE_PATH_STYLE_ENDPOINT: 'true'
+      FRONTEND_URL: http://localhost:8080
+      DOCUMENTS_PDFTOTEXT: /usr/bin/pdftotext
+      DOCUMENTS_TESSERACT: /usr/bin/tesseract
+      DOCUMENTS_TESSERACT_LANGUES: fra+ara
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  queue:
+    build: ./docker/php
+    working_dir: /var/www/backend
+    command: php artisan queue:work --tries=3
+    volumes:
+      - ./backend:/var/www/backend
+    environment: &env-travailleurs
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: comptapro
+      DB_USERNAME: comptapro
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      FRONTEND_URL: http://localhost:8080
+      DOCUMENTS_PDFTOTEXT: /usr/bin/pdftotext
+      DOCUMENTS_TESSERACT: /usr/bin/tesseract
+      DOCUMENTS_TESSERACT_LANGUES: fra+ara
+    depends_on: [php]
+
+  # Planificateur Laravel : rappels quotidiens des tâches (taches:rappels, 8 h)
+  scheduler:
+    build: ./docker/php
+    working_dir: /var/www/backend
+    command: php artisan schedule:work
+    volumes:
+      - ./backend:/var/www/backend
+    environment: *env-travailleurs
+    depends_on: [php]
+
+  mysql:
+    image: mysql:8.4
+    ports: ['3306:3306']
+    environment:
+      MYSQL_DATABASE: comptapro
+      MYSQL_USER: comptapro
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-uroot', '-proot']
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports: ['9000:9000', '9001:9001']
+    environment:
+      MINIO_ROOT_USER: comptapro
+      MINIO_ROOT_PASSWORD: comptapro-secret
+    volumes: [minio-data:/data]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ['8025:8025', '1025:1025']
+
+volumes:
+  mysql-data:
+  minio-data:

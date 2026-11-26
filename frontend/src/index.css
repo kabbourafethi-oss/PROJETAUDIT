@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+/* Mode sombre piloté par la classe .dark sur <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-topbar: var(--topbar);
+  --color-danger: var(--danger);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
+  --color-serie-3: var(--serie-3);
+}
+
+:root {
+  /* Couleurs alignées sur Axeane Kompta (indigo #3f51b5, fond #f3f3f0) */
+  --page: #f3f3f0;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --ink: #1b2236;
+  --ink-muted: #6b7286;
+  --line: #dde1ea;
+  --accent: #3f51b5;
+  --accent-soft: #e8eaf6;
+  --topbar: #3f51b5;
+  --danger: #dc2626;
+  /* Séries de graphiques (ordre fixe, palette validée CVD clair/sombre) */
+  --serie-1: #2a78d6;
+  --serie-2: #eb6834;
+  --serie-3: #1baf7a;
+  --grille: #e1e0d9;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #0f1320;
+  --surface: #181d2d;
+  --surface-muted: #1f2537;
+  --ink: #e6e9f2;
+  --ink-muted: #9aa2b8;
+  --line: #2b3247;
+  --accent: #7986cb;
+  --accent-soft: #232845;
+  --topbar: #283593;
+  --danger: #f87171;
+  --serie-1: #3987e5;
+  --serie-2: #d95926;
+  --serie-3: #199e70;
+  --grille: #2b3247;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grille de saisie : cellule en erreur (message en infobulle) */
+/* Grille de saisie, présentation Kompta : en-têtes en capitales, cellules dessinées comme des champs */
+.grille-saisie .ag-header-cell-text {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+}
+.grille-saisie .ag-header {
+  border-bottom: 1px solid var(--line);
+}
+.grille-saisie .ag-header-cell-resize::after {
+  display: none;
+}
+.grille-saisie .ag-row {
+  border-bottom: 0;
+}
+.grille-saisie .ag-cell.cellule-champ {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  padding: 0 12px;
+  border-radius: 9px;
+  /* anneau intérieur de 4 px couleur surface puis filet : un « champ » dans chaque cellule */
+  box-shadow:
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--line);
+}
+.grille-saisie .ag-cell.cellule-champ.ag-cell-focus,
+.grille-saisie .ag-cell.cellule-champ.ag-cell-focus:not(.ag-cell-range-selected):focus-within {
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 6px var(--accent);
+}
+.grille-saisie .ag-cell.cellule-champ.text-right {
+  justify-content: flex-end;
+}
+
+.ag-cell.cellule-erreur {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+/* Montants : chiffres à chasse fixe pour l'alignement */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------
+ * Présentation des écrans alignée sur Axeane Kompta (toutes les pages) :
+ * pleine largeur, barre de titre posée dans une carte blanche, titre 17 px.
+ * ------------------------------------------------------------------ */
+main > :is(.max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl, [class*='max-w-[1']) {
+  max-width: none;
+}
+main > div > :where(div, header):has(> h1.text-2xl, > div > h1.text-2xl) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+main h1.text-2xl {
+  font-size: 17px;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+main h1.text-2xl + p {
+  font-size: 12px;
+}
