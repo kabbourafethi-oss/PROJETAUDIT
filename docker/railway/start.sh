@@ -31,12 +31,13 @@ if [ ! -L storage/app ]; then
   ln -s "$DATA/app" storage/app
 fi
 
-php artisan migrate --force
-
-# Données de démonstration au premier démarrage (comptes au mot de passe « password »)
+# Données de démonstration au premier démarrage (comptes au mot de passe « password ») :
+# base reconstruite de zéro tant que la démonstration n'a pas été chargée en entier
 if [ "${DEMO_SEED:-1}" = "1" ] && [ ! -f "$DATA/.demo" ]; then
-  php artisan db:seed --force
+  php artisan migrate:fresh --seed --force
   touch "$DATA/.demo"
+else
+  php artisan migrate --force
 fi
 
 php artisan config:cache

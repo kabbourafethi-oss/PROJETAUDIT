@@ -23,9 +23,10 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app/backend
 COPY backend/composer.json backend/composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
+# Dépendances de dev incluses : les seeders de démonstration utilisent les factories (Faker)
+RUN composer install --no-scripts --no-autoloader --no-interaction --prefer-dist
 COPY backend/ ./
-RUN composer dump-autoload --optimize --no-dev \
+RUN composer dump-autoload --optimize \
     && php artisan package:discover --ansi
 
 # L'interface construite est servie par Laravel (fichiers de public/ + repli SPA dans routes/web.php)
